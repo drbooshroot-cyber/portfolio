@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Сергей — AI-автоматизация B2B-процессов (n8n, Python, LLM, CRM, 1С)</title>
+  <meta name="description" content="Портфолио практика B2B-автоматизации: веб-сервис подбора аналогов по ТЗ с автообновлением из 1С, ИИ-квалификация заявок в Битрикс24 (n8n + GigaChat), контроль прайсов и цен." />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #1e293b;
+      --accent-hover: #334155;
+      --green-bg: #ecfdf5;
+      --green-border: #a7f3d0;
+      --green-text: #065f46;
+      --tag-bg: #f1f5f9;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: #0369a1; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 36px 20px 72px;
+    }
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      margin-bottom: 28px;
+    }
+    .kicker {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-size: 30px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      margin: 0 0 20px;
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 780px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: background 0.15s;
+    }
+    .btn:hover { background: var(--tag-bg); text-decoration: none; }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: var(--accent-hover); color: #ffffff; }
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+    }
+    .stack-item h3 {
+      margin: 0 0 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .stack-item p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .pill {
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 500;
+    }
+    .pill:hover { background: var(--tag-bg); text-decoration: none; }
+    .case-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      margin-bottom: 24px;
+    }
+    .case-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--tag-bg);
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .case-card h2 {
+      margin: 0 0 14px;
+      font-size: 22px;
+      line-height: 1.3;
+    }
+    .metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+    .metric {
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      color: var(--green-text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 14px 0;
+    }
+    .box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .box h4 {
+      margin: 0 0 6px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .box p, .box ul {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .box ul { padding-left: 18px; }
+    .box li { margin-bottom: 5px; }
+    pre.flow {
+      margin: 16px 0;
+      padding: 14px 16px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-x: auto;
+    }
+    .shots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    figure {
+      margin: 0;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: zoom-in;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    figure:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+    figure img {
+      display: block;
+      width: 100%;
+      height: 185px;
+      object-fit: cover;
+      object-position: top left;
+      border-bottom: 1px solid var(--border);
+      background: #ffffff;
+    }
+    figcaption {
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .extra-list {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 14.5px;
+    }
+    .extra-list li { margin-bottom: 8px; }
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 32px;
+    }
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.88);
+      padding: 24px;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 95vw;
+      max-height: 84vh;
+      border-radius: 8px;
+      background: #ffffff;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .lightbox p {
+      color: #e2e8f0;
+      font-size: 14px;
+      margin: 12px 0 0;
+      text-align: center;
+      max-width: 800px;
+    }
+    @media (max-width: 720px) {
+      header, .case-card { padding: 20px; }
+      h1 { font-size: 24px; }
+      .two-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="kicker">Портфолио · B2B-автоматизация и ИИ</div>
+      <h1>Сергей — AI-автоматизация B2B-процессов</h1>
+      <p class="lead">
+        Практик внедрения ИИ и автоматизации на стыке <strong>n8n</strong>, <strong>Python</strong>, <strong>CRM</strong>, <strong>1С</strong> и российских <strong>LLM (GigaChat, 152-ФЗ)</strong>.
+        Пришёл из 7-летнего опыта в продажах и B2B-тендерах, поэтому начинаю с реального узкого места процесса: где команда теряет часы на ручной сверке прайсов, заявок, таблиц и ТЗ.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://t.me/Leadica" target="_blank" rel="noopener">Написать в Telegram (@Leadica)</a>
+        <a class="btn" href="mailto:alf.min@yandex.ru">alf.min@yandex.ru</a>
+      </div>
+      <div class="stack-grid">
+        <div class="stack-item">
+          <h3>Оркестрация и интеграции</h3>
+          <p>n8n (self-hosted Docker), REST API, HTTP-сервисы 1С, Webhooks, JSON, Telegram Bot API, Битрикс24, Google Sheets API</p>
+        </div>
+        <div class="stack-item">
+          <h3>Код и инфраструктура</h3>
+          <p>Python (FastAPI, openpyxl, xlrd), PostgreSQL, SQL, Next.js, Docker / Docker Compose, Caddy HTTPS, Git</p>
+        </div>
+        <div class="stack-item">
+          <h3>ИИ в продакшене</h3>
+          <p>GigaChat API (контур 152-ФЗ), строгий JSON, гибрид «LLM разбирает текст → жёсткий код считает без галлюцинаций»</p>
+        </div>
+        <div class="stack-item">
+          <h3>Контроль качества</h3>
+          <p>Автотесты (204 в основном проекте), перекрёстное код-ревью, идемпотентность, Retry + Error Output, предохранители</p>
+        </div>
+      </div>
+    </header>
+
+    <nav class="nav-pills" aria-label="Навигация по кейсам">
+      <a class="pill" href="#case-1">Кейс 1: Подбор аналогов + 1С</a>
+      <a class="pill" href="#case-2">Кейс 2: Заявки в Битрикс24 (n8n)</a>
+      <a class="pill" href="#case-3">Кейс 3: Контроль прайсов и цен (n8n)</a>
+      <a class="pill" href="#extra">Python-утилиты и пет-проект</a>
+    </nav>
+
+    <!-- КЕЙС 1 -->
+    <section id="case-1" class="case-card">
+      <span class="case-badge">Кейс 1 · Продакшен · Python + Next.js + PostgreSQL + GigaChat + 1С</span>
+      <h2>Веб-сервис подбора аналогов светотехники по ТЗ с автообновлением из 1С</h2>
+      <div class="metrics">
+        <span class="metric">Было: 30–60 мин на ТЗ → Стало: 2–5 сек</span>
+        <span class="metric">Автосинк 1С: 3 200+ позиций</span>
+        <span class="metric">204 автотеста + код-ревью</span>
+      </div>
+      <div class="two-col">
+        <div class="box">
+          <h4>Задача (было)</h4>
+          <p>
+            Менеджер B2B-продаж получал текстовое ТЗ клиента или из тендера (мощность, световой поток, IP, габариты, монтаж, рассеиватель, БАП, ленты) и тратил 30–60 минут на один запрос: вручную фильтровал прайс на 3 200+ позиций, сверял допуски, остатки и цены.
+          </p>
+        </div>
+        <div class="box">
+          <h4>Решение (стало)</h4>
+          <ul>
+            <li><strong>Гибрид ИИ + строгий код:</strong> GigaChat (152-ФЗ) извлекает требования из свободного текста, а жёсткий отсев (вид, монтаж, IP-группы, цоколи, БАП, напряжение 12/24/220 В) и ранжирование выполняет Python-алгоритм без галлюцинаций.</li>
+            <li><strong>Автосинк с 1С:</strong> фоновый планировщик тянет данные с HTTP-сервиса 1С — остатки каждый час в будни (08:00–19:00 МСК), цены в 08:00 МСК, с предохранителем от битых выгрузок (&lt; 50 строк).</li>
+            <li><strong>Ассортимент и контроль:</strong> светильники, прожекторы, лампы, БП, ленты COB, гибкий неон, дюралайт; 204 автотеста, ролевой доступ, история поисков.</li>
+          </ul>
+        </div>
+      </div>
+      <pre class="flow">HTTP-сервис 1С (автосинк остатков и цен) ──→ PostgreSQL (прайс 3 200+ позиций)
+                                                      ↓
+Текст ТЗ менеджера → Next.js → FastAPI → GigaChat API (JSON) → Строгий Python-подбор
+                                                      ↓
+                 Топ аналогов с построчным разбором, ценой и остатком (2–5 сек)</pre>
+      <p style="font-size: 13px; color: var(--muted); margin: 8px 0 0;">
+        Ниже — скриншоты обезличенного демо на вымышленном прайсе LumenTech (75 позиций, 0% закрытых данных). Нажмите на картинку, чтобы увеличить.
+      </p>
+      <div class="shots">
+        <figure onclick="openLightbox(this)">
+          <img src="img/case1-form.png" alt="Форма ввода ТЗ и панель фильтров" loading="lazy" />
+          <figcaption>Ввод произвольного текста ТЗ (уличный консольный светильник) и панель мгновенных фильтров без повторного вызова LLM</figcaption>
+        </figure>
+        <figure onclick="openLightbox(this)">
+          <img src="img/case1-results.png" alt="Выдача аналогов с построчным сравнением" loading="lazy" />
+          <figcaption>Карточки «Полный аналог» и «Есть расхождения» с построчной таблицей сравнения параметров, ценой и свободными остатками</figcaption>
+        </figure>
+        <figure onclick="openLightbox(this)">
+          <img src="img/case1-history.png" alt="История поисков с фильтрами" loading="lazy" />
+          <figcaption>История поисков с фильтрацией по пользователю, названию клиента, меткам и датам</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- КЕЙС 2 -->
+    <section id="case-2" class="case-card">
+      <span class="case-badge">Кейс 2 · n8n + GigaChat API + Битрикс24 + Telegram</span>
+      <h2>Приём и ИИ-квалификация B2B-заявок в Битрикс24</h2>
+      <div class="metrics">
+        <span class="metric">Было: 10–15 мин вручную → Стало: 4–6 сек</span>
+        <span class="metric">Контур 152-ФЗ (GigaChat)</span>
+        <span class="metric">Retry + валидация JSON</span>
+      </div>
+      <div class="two-col">
+        <div class="box">
+          <h4>Задача (было)</h4>
+          <p>
+            Входящие B2B-заявки приходят в свободной форме. Менеджер вручную читает текст, вытаскивает сроки, бюджет и перечень позиций, заводит сделку в Битрикс24 и пишет первичный ответ — срочные заявки теряются в потоке.
+          </p>
+        </div>
+        <div class="box">
+          <h4>Решение (стало)</h4>
+          <ul>
+            <li><strong>Webhook → GigaChat:</strong> безопасное хранение ключей в Credentials, 3 автоповтора, извлечение клиента, срочности, дедлайна, позиций, бюджета и черновика ответа.</li>
+            <li><strong>JS-валидация:</strong> защита от битого JSON и вложенных объектов, чистка комментария под BB-коды Битрикс24.</li>
+            <li><strong>CRM + Telegram:</strong> создание сделки с тегом <code>[СРОЧНО]</code> и мгновенное уведомление менеджеру с ID сделки и готовым текстом ответа.</li>
+          </ul>
+        </div>
+      </div>
+      <pre class="flow">Webhook POST → GigaChat (токен + строгий JSON) → JS-валидация и форматирование
+                                                        ↓
+               Respond ← Telegram менеджеру ← Битрикс24 (создание сделки + комментарий)</pre>
+      <div class="shots">
+        <figure onclick="openLightbox(this)">
+          <img src="img/case2-deal.png" alt="Созданная сделка в Битрикс24" loading="lazy" />
+          <figcaption>Автоматически созданная сделка <code>[СРОЧНО] Заявка: ООО СтройКомфорт</code> на 95 000 ₽ в воронке Битрикс24</figcaption>
+        </figure>
+        <figure onclick="openLightbox(this)">
+          <img src="img/case2-comment.png" alt="Комментарий внутри сделки Битрикс24" loading="lazy" />
+          <figcaption>Разобранные поля внутри сделки: срочность, дедлайн, контакты, список позиций и черновик ответа клиенту</figcaption>
+        </figure>
+        <figure onclick="openLightbox(this)">
+          <img src="img/case2-telegram.png" alt="Уведомление менеджеру в Telegram" loading="lazy" />
+          <figcaption>Мгновенное уведомление в Telegram с ID сделки, позициями и готовым черновиком ответа</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- КЕЙС 3 -->
+    <section id="case-3" class="case-card">
+      <span class="case-badge">Кейс 3 · n8n (15 узлов) + Google Sheets OAuth2 + Telegram</span>
+      <h2>Авторазбор прайсов поставщика и контроль скачков цен (&gt; 5%)</h2>
+      <div class="metrics">
+        <span class="metric">Было: 30–40 мин в Excel → Стало: 2–3 сек</span>
+        <span class="metric">Идемпотентная запись (без дублей)</span>
+        <span class="metric">Алерты только по важным изменениям</span>
+      </div>
+      <div class="two-col">
+        <div class="box">
+          <h4>Задача (было)</h4>
+          <p>
+            Поставщики присылают обновлённые прайсы с пустыми и битыми строками. Вручную сверять вчерашний и сегодняшний прайс, искать скачки закупочной цены выше 5%, новинки и пропавшие артикулы долго и ненадёжно.
+          </p>
+        </div>
+        <div class="box">
+          <h4>Решение (стало)</h4>
+          <ul>
+            <li>Очистка и валидация обоих прайсов, сверка по SKU с разметкой статусов: <code>ALERT_UP</code> (&gt;5%), <code>DROP</code>, <code>NEW</code>, <code>REMOVED</code>, <code>OK</code>.</li>
+            <li><strong>Без дублей:</strong> запись в Google Sheets через <code>appendOrUpdate</code> по ключу <code>sku</code> + <code>Retry On Fail</code> (3 попытки).</li>
+            <li>Короткая сводка в Telegram только по скачкам цен, новинкам и пропавшим позициям.</li>
+          </ul>
+        </div>
+      </div>
+      <pre class="flow">Вчерашний + сегодняшний прайс → Очистка и валидация → Merge по SKU → Расчёт % изменения
+                                                                            ↓
+                                      Google Sheets (appendOrUpdate) + Telegram-алерт (&gt; 5%)</pre>
+      <div class="shots">
+        <figure onclick="openLightbox(this)">
+          <img src="img/case3-n8n.png" alt="Схема workflow в n8n" loading="lazy" />
+          <figcaption>Схема сценария в n8n (15 узлов): очистка, Merge по SKU, расчёт отклонений, Sync Google Sheets и ветка Telegram-алертов</figcaption>
+        </figure>
+        <figure onclick="openLightbox(this)">
+          <img src="img/case3-sheets.png" alt="Итоговая таблица Google Sheets" loading="lazy" />
+          <figcaption>Итоговая таблица Google Sheets со статусами <code>ALERT_UP</code>, <code>DROP</code>, <code>OK</code>, <code>NEW</code> и расчётом разницы в рублях и %</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ДОПОЛНИТЕЛЬНО -->
+    <section id="extra" class="case-card">
+      <span class="case-badge">Дополнительно · Python-утилиты и пет-проект</span>
+      <h2>Прикладные инструменты для B2B и собственный веб-сервис</h2>
+      <ul class="extra-list">
+        <li><strong>Матрица GTIN под «Честный ЗНАК» (Python):</strong> чтение выгрузок 1С (обход нестандартного XML), разворот 4 500+ позиций в 9 600+ строк по уровням упаковки (<code>шт / упак</code> + кратность), текстовый формат GTIN без экспоненты Excel и разделение на 2 файла по признаку маркировки.</li>
+        <li><strong>Сверка ТН ВЭД и ОКПД2 (Python):</strong> автоматический перенос кодов между прайсами по артикулу.</li>
+        <li><strong>Пет-проект «Киновед» (веб + Telegram Mini App):</strong> сервис подбора 3 фильмов на вечер (база 7 165 фильмов КП 7.0+, FastAPI + PostgreSQL, светлая/тёмная тема, обезличенные ID по 152-ФЗ, развёрнут на VPS за Caddy HTTPS).</li>
+      </ul>
+    </section>
+
+    <footer>
+      Готов обсудить задачу или выполнить практическое тестовое задание ·
+      <a href="https://t.me/Leadica" target="_blank" rel="noopener">Telegram @Leadica</a> ·
+      <a href="mailto:alf.min@yandex.ru">alf.min@yandex.ru</a>
+    </footer>
+  </div>
+
+  <div id="lightbox" class="lightbox" onclick="closeLightbox()" role="dialog" aria-modal="true">
+    <img id="lb-img" src="" alt="" />
+    <p id="lb-cap"></p>
+  </div>
+
+  <script>
+    function openLightbox(fig) {
+      var img = fig.querySelector('img');
+      var cap = fig.querySelector('figcaption');
+      document.getElementById('lb-img').src = img.src;
+      document.getElementById('lb-img').alt = img.alt;
+      document.getElementById('lb-cap').textContent = cap ? cap.textContent : '';
+      document.getElementById('lightbox').classList.add('open');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeLightbox();
+    });
+  </script>
+</body>
+</html>
